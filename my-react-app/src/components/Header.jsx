@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router';
 
-function Header() {
+function Header({ remaining }) {
   return (
     <header>
       {/* Link：用 to 取代 href，點標題回到首頁 */}
@@ -17,7 +17,7 @@ function Header() {
           to="/todos"
           style={({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal' })}
         >
-          待辦清單
+          待辦清單{remaining > 0 && `(${remaining})`}
         </NavLink>
       </nav>
     </header>

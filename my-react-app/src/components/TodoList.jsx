@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useSearchParams, useOutletContext } from 'react-router';
 // API 網址改成從 api.js 匯入，TodoDetail 也會用到
 import { API_URL, IS_FAKE_API } from '../api';
 
 function TodoList() {
-  const [todos, setTodos] = useState([]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // 從 Layout 拿資料與新增的函數，原本的 useEffect 與 todos、loading、error 都可以刪掉
+  const { todos, loading, error, addTodo } = useOutletContext();
+  const [input, setInput] = useState(''); // 輸入框只有這一頁用，留在這裡就好
 
   // 篩選條件與關鍵字都存在網址上：/todos?filter=active&keyword=deserunt
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,21 +37,15 @@ function TodoList() {
     fetchTodos();
   }, []);
 
-  // 新增(跟 W12 一樣)
   const handleAdd = async (e) => {
     e.preventDefault();
     if (input.trim() === '') return;
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: input, completed: false }),
-    });
-    if (!res.ok) return alert('新增失敗');
-    const newTodo = await res.json();
-    // JSONPlaceholder 每次新增都回傳 id: 201，為了避免 key 重複，改用時間當 id
-    const todo = IS_FAKE_API ? { ...newTodo, id: Date.now() } : newTodo;
-    setTodos((prev) => [...prev, todo]);
-    setInput('');
+    try {
+      await addTodo(input.trim());
+      setInput('');
+    } catch (err) {
+      alert(err.message);
+    }
   };
 
   // 篩選結果可以從 state 與網址算出來，不用另外存

@@ -1,3 +1,3 @@
-// 預設使用公開的假 API；有自己後端的話改成 '/api/todos'
-export const API_URL = 'https://jsonplaceholder.typicode.com/todos';
+// 讀取 .env 中的 VITE_API_URL，沒有設定時使用假 API
+export const API_URL = import.meta.env.VITE_API_URL || 'https://jsonplaceholder.typicode.com/todos';
 export const IS_FAKE_API = API_URL.includes('jsonplaceholder');
