@@ -4,11 +4,31 @@ const pool = require('./db');
 const membersRouter = require('./routes/members');
 const authRouter = require('./routes/auth');
 const todosRouter = require('./routes/todos');
+const cors = require('cors');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const allowedOrigins = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim());
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'], // 要允許 Authorization，前端才能帶 token
+  })
+);
 
 app.use(express.json());
+
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1'); // 最簡單的查詢，只是確認資料庫連得上
+    res.json({ status: 'ok', uptime: process.uptime() });
+  } catch (err) {
+    // 回傳 503，監控工具就知道服務有問題
+    res.status(503).json({ status: 'error', message: '資料庫連線失敗' });
+  }
+});
 
 // 所有 /api/members 開頭的請求都交給 membersRouter 處理
 app.use('/api/members', membersRouter);
